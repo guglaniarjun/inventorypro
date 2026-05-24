@@ -124,6 +124,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <LogOut className="w-4 h-4 mr-2" />
           Sign out
         </Button>
+        <p className="text-[10px] text-muted-foreground/50 text-center mt-2 select-none">
+          InventoryPro v{__APP_VERSION__}
+        </p>
       </div>
     </div>
   );
