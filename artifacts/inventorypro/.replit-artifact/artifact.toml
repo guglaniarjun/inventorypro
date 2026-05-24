@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "InventoryPro School OS"
+version = "1.0.0"
+id = "artifacts/inventorypro"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20394
+
+[services.development]
+run = "pnpm --filter @workspace/inventorypro run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/inventorypro", "run", "build" ]
+publicDir = "artifacts/inventorypro/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20394"
+BASE_PATH = "/"

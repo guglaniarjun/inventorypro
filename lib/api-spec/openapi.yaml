@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: InventoryPro School OS API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: tenants
+  - name: users
+  - name: departments
+  - name: locations
+  - name: inventory
+  - name: transactions
+  - name: assets
+  - name: movements
+  - name: audits
+  - name: approvals
+  - name: dashboard
+  - name: search
+  - name: reports
+  - name: activity
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +37,2190 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Auth ────────────────────────────────────────────────────────────────────
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  # ─── Tenants ─────────────────────────────────────────────────────────────────
+  /tenants:
+    get:
+      operationId: listTenants
+      tags: [tenants]
+      summary: List all tenants
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Paginated tenant list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TenantList"
+    post:
+      operationId: createTenant
+      tags: [tenants]
+      summary: Create tenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  /tenants/{id}:
+    get:
+      operationId: getTenant
+      tags: [tenants]
+      summary: Get tenant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Tenant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+    put:
+      operationId: updateTenant
+      tags: [tenants]
+      summary: Update tenant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TenantUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  /tenants/{id}/status:
+    patch:
+      operationId: updateTenantStatus
+      tags: [tenants]
+      summary: Activate or suspend tenant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Status updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+
+  # ─── Users ────────────────────────────────────────────────────────────────────
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List users
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: role
+          in: query
+          schema: { type: string }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: User list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserList"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    put:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Departments ─────────────────────────────────────────────────────────────
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: List departments
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Department list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DepartmentList"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Create department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+
+  /departments/{id}:
+    get:
+      operationId: getDepartment
+      tags: [departments]
+      summary: Get department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Department
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+    put:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Update department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Delete department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Locations ───────────────────────────────────────────────────────────────
+  /locations:
+    get:
+      operationId: listLocations
+      tags: [locations]
+      summary: List locations
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: campusName
+          in: query
+          schema: { type: string }
+        - name: buildingName
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Location list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocationList"
+    post:
+      operationId: createLocation
+      tags: [locations]
+      summary: Create location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+
+  /locations/{id}:
+    get:
+      operationId: getLocation
+      tags: [locations]
+      summary: Get location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Location
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+    put:
+      operationId: updateLocation
+      tags: [locations]
+      summary: Update location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Location"
+    delete:
+      operationId: deleteLocation
+      tags: [locations]
+      summary: Delete location
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Inventory Items ─────────────────────────────────────────────────────────
+  /inventory/items:
+    get:
+      operationId: listInventoryItems
+      tags: [inventory]
+      summary: List inventory items
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: itemType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: lowStock
+          in: query
+          schema: { type: boolean }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Inventory item list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItemList"
+    post:
+      operationId: createInventoryItem
+      tags: [inventory]
+      summary: Create inventory item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+
+  /inventory/items/{id}:
+    get:
+      operationId: getInventoryItem
+      tags: [inventory]
+      summary: Get inventory item with transaction history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Inventory item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItemDetail"
+    put:
+      operationId: updateInventoryItem
+      tags: [inventory]
+      summary: Update inventory item metadata
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryItem"
+    delete:
+      operationId: deleteInventoryItem
+      tags: [inventory]
+      summary: Soft delete inventory item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Stock Transactions ───────────────────────────────────────────────────────
+  /inventory/transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List stock transactions
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: itemId
+          in: query
+          schema: { type: integer }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: transactionType
+          in: query
+          schema: { type: string }
+        - name: approvalStatus
+          in: query
+          schema: { type: string }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionList"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create stock transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /inventory/transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  # ─── Assets ──────────────────────────────────────────────────────────────────
+  /assets:
+    get:
+      operationId: listAssets
+      tags: [assets]
+      summary: List assets
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: condition
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: locationId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Asset list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetList"
+    post:
+      operationId: createAsset
+      tags: [assets]
+      summary: Create asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+
+  /assets/{id}:
+    get:
+      operationId: getAsset
+      tags: [assets]
+      summary: Get asset with movement history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Asset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetDetail"
+    put:
+      operationId: updateAsset
+      tags: [assets]
+      summary: Update asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+    delete:
+      operationId: deleteAsset
+      tags: [assets]
+      summary: Delete asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── Asset Movements ─────────────────────────────────────────────────────────
+  /assets/movements:
+    get:
+      operationId: listAssetMovements
+      tags: [movements]
+      summary: List asset movements
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: assetId
+          in: query
+          schema: { type: integer }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: movementType
+          in: query
+          schema: { type: string }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Movement list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetMovementList"
+    post:
+      operationId: createAssetMovement
+      tags: [movements]
+      summary: Record asset movement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetMovementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetMovement"
+
+  /assets/movements/{id}:
+    get:
+      operationId: getAssetMovement
+      tags: [movements]
+      summary: Get asset movement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Movement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetMovement"
+
+  # ─── Audits ──────────────────────────────────────────────────────────────────
+  /audits:
+    get:
+      operationId: listAudits
+      tags: [audits]
+      summary: List audits
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: auditType
+          in: query
+          schema: { type: string }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Audit list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditList"
+    post:
+      operationId: createAudit
+      tags: [audits]
+      summary: Create audit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+
+  /audits/{id}:
+    get:
+      operationId: getAudit
+      tags: [audits]
+      summary: Get audit with items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Audit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditDetail"
+    put:
+      operationId: updateAudit
+      tags: [audits]
+      summary: Update/complete audit
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Audit"
+
+  /audits/{id}/items:
+    get:
+      operationId: listAuditItems
+      tags: [audits]
+      summary: List audit items
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Audit items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditItem"
+    post:
+      operationId: addAuditItem
+      tags: [audits]
+      summary: Add audit item entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditItem"
+
+  # ─── Approvals ───────────────────────────────────────────────────────────────
+  /approvals:
+    get:
+      operationId: listApprovals
+      tags: [approvals]
+      summary: List pending approvals
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: module
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Approval list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovalList"
+
+  /approvals/{id}:
+    put:
+      operationId: processApproval
+      tags: [approvals]
+      summary: Approve or reject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalAction"
+      responses:
+        "200":
+          description: Processed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Approval"
+
+  # ─── Dashboard ───────────────────────────────────────────────────────────────
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Admin dashboard summary
+      responses:
+        "200":
+          description: Admin dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /dashboard/department/{id}:
+    get:
+      operationId: getDepartmentDashboard
+      tags: [dashboard]
+      summary: Department dashboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Department dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DepartmentDashboard"
+
+  /dashboard/platform:
+    get:
+      operationId: getPlatformDashboard
+      tags: [dashboard]
+      summary: Platform admin dashboard
+      responses:
+        "200":
+          description: Platform dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformDashboard"
+
+  # ─── Search ──────────────────────────────────────────────────────────────────
+  /search:
+    get:
+      operationId: globalSearch
+      tags: [search]
+      summary: Global search across items, assets, departments, locations
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string, enum: [item, asset, department, location, all] }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResult"
+
+  # ─── Reports ─────────────────────────────────────────────────────────────────
+  /reports/inventory:
+    get:
+      operationId: getInventoryReport
+      tags: [reports]
+      summary: Inventory stock report
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: itemType
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Inventory report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryReport"
+
+  /reports/assets:
+    get:
+      operationId: getAssetReport
+      tags: [reports]
+      summary: Asset register report
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: condition
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: locationId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Asset report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetReport"
+
+  /reports/transactions:
+    get:
+      operationId: getTransactionReport
+      tags: [reports]
+      summary: Stock transaction report
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: itemId
+          in: query
+          schema: { type: integer }
+        - name: transactionType
+          in: query
+          schema: { type: string }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Transaction report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionReport"
+
+  /reports/low-stock:
+    get:
+      operationId: getLowStockReport
+      tags: [reports]
+      summary: Low stock items report
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Low stock report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LowStockReport"
+
+  /reports/damaged:
+    get:
+      operationId: getDamagedReport
+      tags: [reports]
+      summary: Damaged and scrap report
+      parameters:
+        - name: module
+          in: query
+          schema: { type: string, enum: [inventory, asset, all] }
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Damaged items report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DamagedReport"
+
+  /reports/audit:
+    get:
+      operationId: getAuditReport
+      tags: [reports]
+      summary: Audit mismatch report
+      parameters:
+        - name: departmentId
+          in: query
+          schema: { type: integer }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Audit report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditReport"
+
+  # ─── Activity Logs ────────────────────────────────────────────────────────────
+  /activity-logs:
+    get:
+      operationId: listActivityLogs
+      tags: [activity]
+      summary: List activity logs
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: userId
+          in: query
+          schema: { type: integer }
+        - name: module
+          in: query
+          schema: { type: string }
+        - name: actionType
+          in: query
+          schema: { type: string }
+        - name: fromDate
+          in: query
+          schema: { type: string, format: date }
+        - name: toDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Activity log list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityLogList"
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
-        status:
-          type: string
-      required:
-        - status
+        status: { type: string }
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message: { type: string }
+      required: [message]
+
+    PaginationMeta:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
+      required: [total, page, limit, totalPages]
+
+    StatusUpdate:
+      type: object
+      properties:
+        status: { type: string }
+      required: [status]
+
+    # ─── Auth ──────────────────────────────────────────────────────────────────
+    LoginInput:
+      type: object
+      properties:
+        username: { type: string }
+        password: { type: string }
+      required: [username, password]
+
+    AuthUser:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        fullName: { type: string }
+        email: { type: string }
+        role: { type: string }
+        tenantId: { type: ["integer", "null"] }
+        tenantName: { type: ["string", "null"] }
+        departmentId: { type: ["integer", "null"] }
+        departmentName: { type: ["string", "null"] }
+      required: [id, username, fullName, email, role]
+
+    # ─── Tenant ────────────────────────────────────────────────────────────────
+    Tenant:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        code: { type: string }
+        address: { type: ["string", "null"] }
+        contactPerson: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        subscriptionPlan: { type: string }
+        status: { type: string }
+        userCount: { type: integer }
+        departmentCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, code, subscriptionPlan, status, createdAt]
+
+    TenantInput:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        address: { type: string }
+        contactPerson: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        subscriptionPlan: { type: string }
+      required: [name, code, subscriptionPlan]
+
+    TenantUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        address: { type: string }
+        contactPerson: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        subscriptionPlan: { type: string }
+
+    TenantList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tenant"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── User ──────────────────────────────────────────────────────────────────
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        fullName: { type: string }
+        email: { type: string }
+        role: { type: string }
+        tenantId: { type: ["integer", "null"] }
+        departmentId: { type: ["integer", "null"] }
+        departmentName: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        status: { type: string }
+        lastLoginAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, username, fullName, email, role, status, createdAt]
+
+    UserInput:
+      type: object
+      properties:
+        username: { type: string }
+        fullName: { type: string }
+        email: { type: string }
+        password: { type: string }
+        role: { type: string }
+        departmentId: { type: integer }
+        phone: { type: string }
+      required: [username, fullName, email, password, role]
+
+    UserUpdate:
+      type: object
+      properties:
+        fullName: { type: string }
+        email: { type: string }
+        role: { type: string }
+        departmentId: { type: integer }
+        phone: { type: string }
+        status: { type: string }
+
+    UserList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Department ────────────────────────────────────────────────────────────
+    Department:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        departmentName: { type: string }
+        departmentCode: { type: string }
+        inchargeName: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        phone: { type: ["string", "null"] }
+        status: { type: string }
+        itemCount: { type: integer }
+        assetCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+      required: [id, tenantId, departmentName, departmentCode, status, createdAt]
+
+    DepartmentInput:
+      type: object
+      properties:
+        departmentName: { type: string }
+        departmentCode: { type: string }
+        inchargeName: { type: string }
+        location: { type: string }
+        phone: { type: string }
+      required: [departmentName, departmentCode]
+
+    DepartmentUpdate:
+      type: object
+      properties:
+        departmentName: { type: string }
+        departmentCode: { type: string }
+        inchargeName: { type: string }
+        location: { type: string }
+        phone: { type: string }
+        status: { type: string }
+
+    DepartmentList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Department"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Location ──────────────────────────────────────────────────────────────
+    Location:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        campusName: { type: string }
+        buildingName: { type: ["string", "null"] }
+        floorName: { type: ["string", "null"] }
+        roomName: { type: ["string", "null"] }
+        rackNo: { type: ["string", "null"] }
+        shelfNo: { type: ["string", "null"] }
+        binNo: { type: ["string", "null"] }
+        fullPath: { type: string }
+        description: { type: ["string", "null"] }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, tenantId, campusName, fullPath, status, createdAt]
+
+    LocationInput:
+      type: object
+      properties:
+        campusName: { type: string }
+        buildingName: { type: string }
+        floorName: { type: string }
+        roomName: { type: string }
+        rackNo: { type: string }
+        shelfNo: { type: string }
+        binNo: { type: string }
+        description: { type: string }
+      required: [campusName]
+
+    LocationUpdate:
+      type: object
+      properties:
+        campusName: { type: string }
+        buildingName: { type: string }
+        floorName: { type: string }
+        roomName: { type: string }
+        rackNo: { type: string }
+        shelfNo: { type: string }
+        binNo: { type: string }
+        description: { type: string }
+        status: { type: string }
+
+    LocationList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Location"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Inventory Item ────────────────────────────────────────────────────────
+    InventoryItem:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        departmentId: { type: integer }
+        departmentName: { type: string }
+        itemPhoto: { type: ["string", "null"] }
+        itemName: { type: string }
+        itemCode: { type: string }
+        category: { type: string }
+        itemType: { type: string }
+        description: { type: ["string", "null"] }
+        usedFor: { type: ["string", "null"] }
+        unit: { type: string }
+        openingStock: { type: integer }
+        currentStock: { type: integer }
+        minimumStockLevel: { type: integer }
+        reorderLevel: { type: integer }
+        locationId: { type: ["integer", "null"] }
+        locationPath: { type: ["string", "null"] }
+        rackNo: { type: ["string", "null"] }
+        shelfNo: { type: ["string", "null"] }
+        status: { type: string }
+        isLowStock: { type: boolean }
+        remarks: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, tenantId, departmentId, departmentName, itemName, itemCode, category, itemType, unit, openingStock, currentStock, minimumStockLevel, reorderLevel, status, isLowStock, createdAt, updatedAt]
+
+    InventoryItemDetail:
+      allOf:
+        - $ref: "#/components/schemas/InventoryItem"
+        - type: object
+          properties:
+            recentTransactions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Transaction"
+
+    InventoryItemInput:
+      type: object
+      properties:
+        departmentId: { type: integer }
+        itemName: { type: string }
+        itemCode: { type: string }
+        category: { type: string }
+        itemType: { type: string }
+        description: { type: string }
+        usedFor: { type: string }
+        unit: { type: string }
+        openingStock: { type: integer }
+        minimumStockLevel: { type: integer }
+        reorderLevel: { type: integer }
+        locationId: { type: integer }
+        rackNo: { type: string }
+        shelfNo: { type: string }
+        remarks: { type: string }
+      required: [departmentId, itemName, itemCode, category, itemType, unit, openingStock, minimumStockLevel, reorderLevel]
+
+    InventoryItemUpdate:
+      type: object
+      properties:
+        itemName: { type: string }
+        category: { type: string }
+        itemType: { type: string }
+        description: { type: string }
+        usedFor: { type: string }
+        unit: { type: string }
+        minimumStockLevel: { type: integer }
+        reorderLevel: { type: integer }
+        locationId: { type: integer }
+        rackNo: { type: string }
+        shelfNo: { type: string }
+        status: { type: string }
+        remarks: { type: string }
+
+    InventoryItemList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Stock Transaction ────────────────────────────────────────────────────
+    Transaction:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        itemId: { type: integer }
+        itemName: { type: string }
+        itemCode: { type: string }
+        departmentId: { type: integer }
+        departmentName: { type: string }
+        transactionType: { type: string }
+        quantity: { type: integer }
+        beforeStock: { type: integer }
+        afterStock: { type: integer }
+        fromDepartmentId: { type: ["integer", "null"] }
+        fromDepartmentName: { type: ["string", "null"] }
+        toDepartmentId: { type: ["integer", "null"] }
+        toDepartmentName: { type: ["string", "null"] }
+        transactionDate: { type: string, format: date }
+        remarks: { type: ["string", "null"] }
+        photoProof: { type: ["string", "null"] }
+        enteredBy: { type: integer }
+        enteredByName: { type: string }
+        approvedBy: { type: ["integer", "null"] }
+        approvedByName: { type: ["string", "null"] }
+        approvalStatus: { type: string }
+        createdAt: { type: string, format: date-time }
+      required: [id, tenantId, itemId, itemName, itemCode, departmentId, departmentName, transactionType, quantity, beforeStock, afterStock, transactionDate, enteredBy, enteredByName, approvalStatus, createdAt]
+
+    TransactionInput:
+      type: object
+      properties:
+        itemId: { type: integer }
+        transactionType: { type: string }
+        quantity: { type: integer }
+        fromDepartmentId: { type: integer }
+        toDepartmentId: { type: integer }
+        fromLocationId: { type: integer }
+        toLocationId: { type: integer }
+        transactionDate: { type: string, format: date }
+        remarks: { type: string }
+      required: [itemId, transactionType, quantity, transactionDate]
+
+    TransactionList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Asset ────────────────────────────────────────────────────────────────
+    Asset:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        assetPhoto: { type: ["string", "null"] }
+        assetName: { type: string }
+        assetCode: { type: string }
+        qrCode: { type: ["string", "null"] }
+        assetCategory: { type: string }
+        departmentId: { type: integer }
+        departmentName: { type: string }
+        currentLocationId: { type: ["integer", "null"] }
+        currentLocationPath: { type: ["string", "null"] }
+        assignedToPersonName: { type: ["string", "null"] }
+        quantity: { type: integer }
+        isBulkAsset: { type: boolean }
+        purchaseDate: { type: ["string", "null"], format: date }
+        purchaseValue: { type: ["number", "null"] }
+        vendorName: { type: ["string", "null"] }
+        invoiceNumber: { type: ["string", "null"] }
+        warrantyStartDate: { type: ["string", "null"], format: date }
+        warrantyEndDate: { type: ["string", "null"], format: date }
+        amcDetails: { type: ["string", "null"] }
+        condition: { type: string }
+        status: { type: string }
+        remarks: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, tenantId, assetName, assetCode, assetCategory, departmentId, departmentName, quantity, isBulkAsset, condition, status, createdAt, updatedAt]
+
+    AssetDetail:
+      allOf:
+        - $ref: "#/components/schemas/Asset"
+        - type: object
+          properties:
+            movementHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/AssetMovement"
+
+    AssetInput:
+      type: object
+      properties:
+        assetName: { type: string }
+        assetCode: { type: string }
+        assetCategory: { type: string }
+        departmentId: { type: integer }
+        currentLocationId: { type: integer }
+        assignedToPersonName: { type: string }
+        quantity: { type: integer }
+        isBulkAsset: { type: boolean }
+        purchaseDate: { type: string, format: date }
+        purchaseValue: { type: number }
+        vendorName: { type: string }
+        invoiceNumber: { type: string }
+        warrantyStartDate: { type: string, format: date }
+        warrantyEndDate: { type: string, format: date }
+        amcDetails: { type: string }
+        condition: { type: string }
+        remarks: { type: string }
+      required: [assetName, assetCode, assetCategory, departmentId, quantity, condition]
+
+    AssetUpdate:
+      type: object
+      properties:
+        assetName: { type: string }
+        assetCategory: { type: string }
+        departmentId: { type: integer }
+        currentLocationId: { type: integer }
+        assignedToPersonName: { type: string }
+        purchaseValue: { type: number }
+        vendorName: { type: string }
+        warrantyEndDate: { type: string, format: date }
+        amcDetails: { type: string }
+        condition: { type: string }
+        status: { type: string }
+        remarks: { type: string }
+
+    AssetList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Asset Movement ───────────────────────────────────────────────────────
+    AssetMovement:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        assetId: { type: integer }
+        assetName: { type: string }
+        assetCode: { type: string }
+        movementType: { type: string }
+        quantity: { type: integer }
+        fromDepartmentId: { type: ["integer", "null"] }
+        fromDepartmentName: { type: ["string", "null"] }
+        toDepartmentId: { type: ["integer", "null"] }
+        toDepartmentName: { type: ["string", "null"] }
+        fromLocationId: { type: ["integer", "null"] }
+        fromLocationPath: { type: ["string", "null"] }
+        toLocationId: { type: ["integer", "null"] }
+        toLocationPath: { type: ["string", "null"] }
+        fromPerson: { type: ["string", "null"] }
+        toPerson: { type: ["string", "null"] }
+        movementDate: { type: string, format: date }
+        movedBy: { type: integer }
+        movedByName: { type: string }
+        approvedBy: { type: ["integer", "null"] }
+        approvedByName: { type: ["string", "null"] }
+        approvalStatus: { type: string }
+        remarks: { type: ["string", "null"] }
+        photoProof: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, tenantId, assetId, assetName, assetCode, movementType, quantity, movementDate, movedBy, movedByName, approvalStatus, createdAt]
+
+    AssetMovementInput:
+      type: object
+      properties:
+        assetId: { type: integer }
+        movementType: { type: string }
+        quantity: { type: integer }
+        fromDepartmentId: { type: integer }
+        toDepartmentId: { type: integer }
+        fromLocationId: { type: integer }
+        toLocationId: { type: integer }
+        fromPerson: { type: string }
+        toPerson: { type: string }
+        movementDate: { type: string, format: date }
+        remarks: { type: string }
+      required: [assetId, movementType, quantity, movementDate]
+
+    AssetMovementList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetMovement"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Audit ────────────────────────────────────────────────────────────────
+    Audit:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        auditType: { type: string }
+        departmentId: { type: integer }
+        departmentName: { type: string }
+        auditTitle: { type: string }
+        auditDate: { type: string, format: date }
+        auditorId: { type: integer }
+        auditorName: { type: string }
+        status: { type: string }
+        totalItems: { type: integer }
+        shortageCount: { type: integer }
+        excessCount: { type: integer }
+        missingCount: { type: integer }
+        damagedCount: { type: integer }
+        remarks: { type: ["string", "null"] }
+        completedAt: { type: ["string", "null"], format: date-time }
+        createdAt: { type: string, format: date-time }
+      required: [id, tenantId, auditType, departmentId, departmentName, auditTitle, auditDate, auditorId, auditorName, status, totalItems, shortageCount, excessCount, missingCount, damagedCount, createdAt]
+
+    AuditDetail:
+      allOf:
+        - $ref: "#/components/schemas/Audit"
+        - type: object
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/AuditItem"
+
+    AuditInput:
+      type: object
+      properties:
+        auditType: { type: string }
+        departmentId: { type: integer }
+        auditTitle: { type: string }
+        auditDate: { type: string, format: date }
+        remarks: { type: string }
+      required: [auditType, departmentId, auditTitle, auditDate]
+
+    AuditUpdate:
+      type: object
+      properties:
+        status: { type: string }
+        remarks: { type: string }
+
+    AuditList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Audit"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    AuditItem:
+      type: object
+      properties:
+        id: { type: integer }
+        auditId: { type: integer }
+        referenceId: { type: integer }
+        referenceName: { type: string }
+        referenceCode: { type: string }
+        expectedQuantity: { type: integer }
+        physicalQuantity: { type: integer }
+        difference: { type: integer }
+        expectedLocation: { type: ["string", "null"] }
+        actualLocation: { type: ["string", "null"] }
+        conditionFound: { type: ["string", "null"] }
+        damageStatus: { type: ["string", "null"] }
+        photoProof: { type: ["string", "null"] }
+        remarks: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+      required: [id, auditId, referenceId, referenceName, referenceCode, expectedQuantity, physicalQuantity, difference, createdAt]
+
+    AuditItemInput:
+      type: object
+      properties:
+        referenceId: { type: integer }
+        expectedQuantity: { type: integer }
+        physicalQuantity: { type: integer }
+        expectedLocation: { type: string }
+        actualLocation: { type: string }
+        conditionFound: { type: string }
+        damageStatus: { type: string }
+        remarks: { type: string }
+      required: [referenceId, expectedQuantity, physicalQuantity]
+
+    # ─── Approval ─────────────────────────────────────────────────────────────
+    Approval:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: integer }
+        module: { type: string }
+        recordId: { type: integer }
+        description: { type: string }
+        requestedBy: { type: integer }
+        requestedByName: { type: string }
+        requestedAt: { type: string, format: date-time }
+        status: { type: string }
+        processedBy: { type: ["integer", "null"] }
+        processedByName: { type: ["string", "null"] }
+        processedAt: { type: ["string", "null"], format: date-time }
+        remarks: { type: ["string", "null"] }
+      required: [id, tenantId, module, recordId, description, requestedBy, requestedByName, requestedAt, status]
+
+    ApprovalAction:
+      type: object
+      properties:
+        status: { type: string, enum: [approved, rejected] }
+        remarks: { type: string }
+      required: [status]
+
+    ApprovalList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Approval"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
+
+    # ─── Dashboard ────────────────────────────────────────────────────────────
+    AdminDashboard:
+      type: object
+      properties:
+        totalDepartments: { type: integer }
+        totalInventoryItems: { type: integer }
+        totalAssets: { type: integer }
+        lowStockItems: { type: integer }
+        damagedItems: { type: integer }
+        assetsUnderRepair: { type: integer }
+        scrapItems: { type: integer }
+        pendingApprovals: { type: integer }
+        auditMismatches: { type: integer }
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        inventoryByDepartment:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartDataPoint"
+        assetsByDepartment:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartDataPoint"
+        assetConditionSummary:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartDataPoint"
+        monthlyUsageTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendDataPoint"
+      required: [totalDepartments, totalInventoryItems, totalAssets, lowStockItems, damagedItems, assetsUnderRepair, scrapItems, pendingApprovals, auditMismatches, recentTransactions, inventoryByDepartment, assetsByDepartment, assetConditionSummary, monthlyUsageTrend]
+
+    DepartmentDashboard:
+      type: object
+      properties:
+        departmentId: { type: integer }
+        departmentName: { type: string }
+        totalItems: { type: integer }
+        totalAssets: { type: integer }
+        lowStockItems: { type: integer }
+        damagedItems: { type: integer }
+        recentlyUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+        pendingAudit: { type: integer }
+        pendingApprovals: { type: integer }
+        topItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChartDataPoint"
+      required: [departmentId, departmentName, totalItems, totalAssets, lowStockItems, damagedItems, recentlyUsed, pendingAudit, pendingApprovals, topItems]
+
+    PlatformDashboard:
+      type: object
+      properties:
+        totalTenants: { type: integer }
+        activeTenants: { type: integer }
+        suspendedTenants: { type: integer }
+        totalUsers: { type: integer }
+        totalInventoryItems: { type: integer }
+        totalAssets: { type: integer }
+        tenantSummaries:
+          type: array
+          items:
+            $ref: "#/components/schemas/Tenant"
+      required: [totalTenants, activeTenants, suspendedTenants, totalUsers, totalInventoryItems, totalAssets, tenantSummaries]
+
+    ChartDataPoint:
+      type: object
+      properties:
+        label: { type: string }
+        value: { type: integer }
+        color: { type: ["string", "null"] }
+      required: [label, value]
+
+    TrendDataPoint:
+      type: object
+      properties:
+        month: { type: string }
+        value: { type: integer }
+      required: [month, value]
+
+    # ─── Search ───────────────────────────────────────────────────────────────
+    SearchResultItem:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        name: { type: string }
+        code: { type: ["string", "null"] }
+        department: { type: ["string", "null"] }
+        location: { type: ["string", "null"] }
+        status: { type: string }
+        condition: { type: ["string", "null"] }
+        currentStock: { type: ["integer", "null"] }
+        assignedPerson: { type: ["string", "null"] }
+      required: [id, type, name, status]
+
+    SearchResult:
+      type: object
+      properties:
+        query: { type: string }
+        total: { type: integer }
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/SearchResultItem"
+      required: [query, total, results]
+
+    # ─── Reports ──────────────────────────────────────────────────────────────
+    InventoryReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        filters: { type: object }
+        summary:
+          type: object
+          properties:
+            totalItems: { type: integer }
+            totalValue: { type: number }
+            lowStockCount: { type: integer }
+            damagedCount: { type: integer }
+          required: [totalItems, totalValue, lowStockCount, damagedCount]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+      required: [generatedAt, filters, summary, items]
+
+    AssetReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        filters: { type: object }
+        summary:
+          type: object
+          properties:
+            totalAssets: { type: integer }
+            totalValue: { type: number }
+            underRepair: { type: integer }
+            damaged: { type: integer }
+            scrap: { type: integer }
+          required: [totalAssets, totalValue, underRepair, damaged, scrap]
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
+      required: [generatedAt, filters, summary, assets]
+
+    TransactionReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        filters: { type: object }
+        summary:
+          type: object
+          properties:
+            totalTransactions: { type: integer }
+            totalStockIn: { type: integer }
+            totalStockOut: { type: integer }
+            totalDamage: { type: integer }
+          required: [totalTransactions, totalStockIn, totalStockOut, totalDamage]
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+      required: [generatedAt, filters, summary, transactions]
+
+    LowStockReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        totalLowStockItems: { type: integer }
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+      required: [generatedAt, totalLowStockItems, items]
+
+    DamagedReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        filters: { type: object }
+        damagedInventoryItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+        damagedAssets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
+      required: [generatedAt, filters, damagedInventoryItems, damagedAssets]
+
+    AuditReport:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        filters: { type: object }
+        summary:
+          type: object
+          properties:
+            totalAudits: { type: integer }
+            totalShortages: { type: integer }
+            totalExcess: { type: integer }
+            totalMissing: { type: integer }
+          required: [totalAudits, totalShortages, totalExcess, totalMissing]
+        audits:
+          type: array
+          items:
+            $ref: "#/components/schemas/Audit"
+      required: [generatedAt, filters, summary, audits]
+
+    # ─── Activity Log ─────────────────────────────────────────────────────────
+    ActivityLog:
+      type: object
+      properties:
+        id: { type: integer }
+        tenantId: { type: ["integer", "null"] }
+        userId: { type: integer }
+        userName: { type: string }
+        actionType: { type: string }
+        module: { type: string }
+        recordId: { type: ["integer", "null"] }
+        description: { type: string }
+        ipAddress: { type: ["string", "null"] }
+        timestamp: { type: string, format: date-time }
+      required: [id, userId, userName, actionType, module, description, timestamp]
+
+    ActivityLogList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityLog"
+        meta:
+          $ref: "#/components/schemas/PaginationMeta"
+      required: [data, meta]
