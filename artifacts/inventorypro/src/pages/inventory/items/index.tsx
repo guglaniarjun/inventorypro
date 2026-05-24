@@ -1,34 +1,87 @@
 import React from "react";
-import { useListInventoryItems, getListInventoryItemsQueryKey } from "@workspace/api-client-react";
-import { Link, useLocation } from "wouter";
+import { useListInventoryItems, getListInventoryItemsQueryKey, useListDepartments, getListDepartmentsQueryKey } from "@workspace/api-client-react";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Filter, Download } from "lucide-react";
+import { Plus, Search, Filter, Download, ArrowUpDown, ArrowUp, ArrowDown, X, Package } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 
+const INVENTORY_CATEGORIES = ["Stationery", "Cleaning", "Sports", "Lab", "Kitchen", "IT Equipment", "Medical", "Furniture", "Electrical", "Tools", "Safety", "Other"];
+
+type SortField = "itemName" | "category" | "departmentName" | "currentStock" | "status";
+type SortDir = "asc" | "desc";
+
 export default function InventoryItemsList() {
+  const searchString = useSearch();
+  const params = new URLSearchParams(searchString);
+
   const [page, setPage] = React.useState(1);
   const [search, setSearch] = React.useState("");
-  const [status, setStatus] = React.useState("all");
+  const [status, setStatus] = React.useState(params.get("status") || "all");
+  const [categoryFilter, setCategoryFilter] = React.useState("all");
+  const [departmentFilter, setDepartmentFilter] = React.useState("all");
+  const [showFilters, setShowFilters] = React.useState(false);
+  const [sortField, setSortField] = React.useState<SortField>("itemName");
+  const [sortDir, setSortDir] = React.useState<SortDir>("asc");
+
+  const queryStatus = status !== "all" ? status : undefined;
 
   const { data, isLoading } = useListInventoryItems({
     page,
-    limit: 20,
+    limit: 50,
     search: search || undefined,
-    status: status !== "all" ? status : undefined,
-  }, {
+    status: queryStatus,
+    departmentId: departmentFilter !== "all" ? Number(departmentFilter) : undefined,
+    category: categoryFilter !== "all" ? categoryFilter : undefined,
+  } as any, {
     query: {
-      queryKey: getListInventoryItemsQueryKey({ page, limit: 20, search: search || undefined, status: status !== "all" ? status : undefined })
+      queryKey: getListInventoryItemsQueryKey({ page, limit: 50, search: search || undefined, status: queryStatus })
     }
   });
 
+  const { data: deptData } = useListDepartments({ limit: 100 } as any, {
+    query: { queryKey: getListDepartmentsQueryKey({ limit: 100 }) }
+  });
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDir(d => d === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDir("asc");
+    }
+  };
+
+  const SortIcon = ({ field }: { field: SortField }) => {
+    if (sortField !== field) return <ArrowUpDown className="w-3 h-3 ml-1 opacity-40" />;
+    return sortDir === "asc"
+      ? <ArrowUp className="w-3 h-3 ml-1 text-primary" />
+      : <ArrowDown className="w-3 h-3 ml-1 text-primary" />;
+  };
+
+  const sortedData = React.useMemo(() => {
+    if (!data?.data) return [];
+    return [...data.data].sort((a, b) => {
+      let valA: any = a[sortField];
+      let valB: any = b[sortField];
+      if (sortField === "currentStock") {
+        valA = Number(valA ?? 0);
+        valB = Number(valB ?? 0);
+        return sortDir === "asc" ? valA - valB : valB - valA;
+      }
+      valA = String(valA ?? "").toLowerCase();
+      valB = String(valB ?? "").toLowerCase();
+      return sortDir === "asc" ? valA.localeCompare(valB) : valB.localeCompare(valA);
+    });
+  }, [data?.data, sortField, sortDir]);
+
   const handleExportExcel = () => {
-    if (!data?.data) return;
-    const exportData = data.data.map(item => ({
+    if (!sortedData.length) return;
+    const exportData = sortedData.map(item => ({
       'Item Name': item.itemName,
       'Item Code': item.itemCode,
       'Category': item.category,
@@ -40,9 +93,9 @@ export default function InventoryItemsList() {
   };
 
   const handleExportPDF = () => {
-    if (!data?.data) return;
+    if (!sortedData.length) return;
     const headers = ['Item Name', 'Code', 'Category', 'Department', 'Stock', 'Status'];
-    const rows = data.data.map(item => [
+    const rows = sortedData.map(item => [
       item.itemName,
       item.itemCode,
       item.category,
@@ -52,6 +105,8 @@ export default function InventoryItemsList() {
     ]);
     exportToPDF(headers, rows, 'Inventory Report', 'Inventory_Report');
   };
+
+  const hasActiveFilters = categoryFilter !== "all" || departmentFilter !== "all";
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -83,19 +138,19 @@ export default function InventoryItemsList() {
       </div>
 
       <Card>
-        <CardContent className="p-4 border-b">
-          <div className="flex flex-col sm:flex-row gap-4">
+        <CardContent className="p-4 border-b space-y-3">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search items by name, code..."
+                placeholder="Search by name, code..."
                 className="pl-8"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               />
             </div>
             <div className="flex gap-2">
-              <Select value={status} onValueChange={setStatus}>
+              <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
                 <SelectTrigger className="w-[150px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
@@ -106,18 +161,68 @@ export default function InventoryItemsList() {
                   <SelectItem value="Damaged">Damaged</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="icon">
+              <Button
+                variant={showFilters || hasActiveFilters ? "default" : "outline"}
+                size="icon"
+                onClick={() => setShowFilters(v => !v)}
+                title="More filters"
+              >
                 <Filter className="h-4 w-4" />
               </Button>
             </div>
           </div>
+          {showFilters && (
+            <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t">
+              <div className="flex-1">
+                <label className="text-xs font-medium text-muted-foreground mb-1 block">Category</label>
+                <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(1); }}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Categories" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Categories</SelectItem>
+                    {INVENTORY_CATEGORIES.map(c => (
+                      <SelectItem key={c} value={c}>{c}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex-1">
+                <label className="text-xs font-medium text-muted-foreground mb-1 block">Department</label>
+                <Select value={departmentFilter} onValueChange={(v) => { setDepartmentFilter(v); setPage(1); }}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Departments" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Departments</SelectItem>
+                    {deptData?.data.map(d => (
+                      <SelectItem key={d.id} value={String(d.id)}>{d.departmentName}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              {hasActiveFilters && (
+                <div className="flex items-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => { setCategoryFilter("all"); setDepartmentFilter("all"); }}
+                    className="text-muted-foreground"
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    Clear
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
         </CardContent>
         <CardContent className="p-0">
           {isLoading ? (
             <div className="p-8 space-y-4">
               {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
-          ) : !data?.data.length ? (
+          ) : !sortedData.length ? (
             <div className="p-8 text-center text-muted-foreground">
               <Package className="mx-auto h-12 w-12 opacity-20 mb-4" />
               <p>No inventory items found.</p>
@@ -127,15 +232,35 @@ export default function InventoryItemsList() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-muted/50 text-muted-foreground">
                   <tr>
-                    <th className="px-4 py-3 font-medium">Item</th>
-                    <th className="px-4 py-3 font-medium">Category</th>
-                    <th className="px-4 py-3 font-medium">Department</th>
-                    <th className="px-4 py-3 font-medium text-right">Stock</th>
-                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 font-medium">
+                      <button className="flex items-center hover:text-foreground" onClick={() => handleSort("itemName")}>
+                        Item <SortIcon field="itemName" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <button className="flex items-center hover:text-foreground" onClick={() => handleSort("category")}>
+                        Category <SortIcon field="category" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <button className="flex items-center hover:text-foreground" onClick={() => handleSort("departmentName")}>
+                        Department <SortIcon field="departmentName" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium text-right">
+                      <button className="flex items-center ml-auto hover:text-foreground" onClick={() => handleSort("currentStock")}>
+                        Stock <SortIcon field="currentStock" />
+                      </button>
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      <button className="flex items-center hover:text-foreground" onClick={() => handleSort("status")}>
+                        Status <SortIcon field="status" />
+                      </button>
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {data.data.map((item) => (
+                  {sortedData.map((item) => (
                     <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                       <td className="px-4 py-3">
                         <Link href={`/inventory/items/${item.id}`} className="font-medium text-primary hover:underline">
@@ -168,23 +293,13 @@ export default function InventoryItemsList() {
         {data && data.meta.totalPages > 1 && (
           <CardContent className="p-4 border-t flex items-center justify-between">
             <span className="text-sm text-muted-foreground">
-              Page {data.meta.page} of {data.meta.totalPages}
+              Page {data.meta.page} of {data.meta.totalPages} ({data.meta.total} items)
             </span>
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={page === 1}
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-              >
+              <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage(p => Math.max(1, p - 1))}>
                 Previous
               </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={page === data.meta.totalPages}
-                onClick={() => setPage(p => Math.min(data.meta.totalPages, p + 1))}
-              >
+              <Button variant="outline" size="sm" disabled={page === data.meta.totalPages} onClick={() => setPage(p => Math.min(data.meta.totalPages, p + 1))}>
                 Next
               </Button>
             </div>
@@ -193,27 +308,4 @@ export default function InventoryItemsList() {
       </Card>
     </div>
   );
-}
-
-// Added this to satisfy component compilation
-function Package(props: any) {
-  return (
-    <svg
-      {...props}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="16.5" y1="9.4" x2="7.5" y2="4.21" />
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-      <line x1="12" y1="22.08" x2="12" y2="12" />
-    </svg>
-  )
 }

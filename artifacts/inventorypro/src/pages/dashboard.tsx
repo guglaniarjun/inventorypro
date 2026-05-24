@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
 
 export default function Dashboard() {
   const { data: dashboard, isLoading } = useGetAdminDashboard({
@@ -41,89 +42,103 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        <Card className="bg-primary text-primary-foreground border-0">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider opacity-80">Departments</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold">{dashboard.totalDepartments}</span>
-              <Building2 className="w-5 h-5 opacity-50 mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/departments">
+          <Card className="bg-primary text-primary-foreground border-0 cursor-pointer hover:opacity-90 transition-opacity">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider opacity-80">Departments</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold">{dashboard.totalDepartments}</span>
+                <Building2 className="w-5 h-5 opacity-50 mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card>
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Inventory Items</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold">{dashboard.totalInventoryItems}</span>
-              <Package className="w-5 h-5 text-muted-foreground mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/inventory/items">
+          <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Inventory Items</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold">{dashboard.totalInventoryItems}</span>
+                <Package className="w-5 h-5 text-muted-foreground mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card>
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Fixed Assets</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold">{dashboard.totalAssets}</span>
-              <Box className="w-5 h-5 text-muted-foreground mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/assets">
+          <Card className="cursor-pointer hover:bg-muted/50 transition-colors">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Fixed Assets</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold">{dashboard.totalAssets}</span>
+                <Box className="w-5 h-5 text-muted-foreground mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-900/50">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-500">Low Stock</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold text-amber-700 dark:text-amber-500">{dashboard.lowStockItems}</span>
-              <TrendingDown className="w-5 h-5 text-amber-600 mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/inventory/items?status=Low+Stock">
+          <Card className="border-amber-200 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-900/50 cursor-pointer hover:opacity-90 transition-opacity">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-amber-700 dark:text-amber-500">Low Stock</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold text-amber-700 dark:text-amber-500">{dashboard.lowStockItems}</span>
+                <TrendingDown className="w-5 h-5 text-amber-600 mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card className="border-red-200 bg-red-50/50 dark:bg-red-950/20 dark:border-red-900/50">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-red-700 dark:text-red-500">Damaged</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold text-red-700 dark:text-red-500">{dashboard.damagedItems}</span>
-              <AlertTriangle className="w-5 h-5 text-red-600 mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/inventory/items?status=Damaged">
+          <Card className="border-red-200 bg-red-50/50 dark:bg-red-950/20 dark:border-red-900/50 cursor-pointer hover:opacity-90 transition-opacity">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-red-700 dark:text-red-500">Damaged</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold text-red-700 dark:text-red-500">{dashboard.damagedItems}</span>
+                <AlertTriangle className="w-5 h-5 text-red-600 mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-900/50">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-blue-700 dark:text-blue-500">Under Repair</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold text-blue-700 dark:text-blue-500">{dashboard.assetsUnderRepair}</span>
-              <Wrench className="w-5 h-5 text-blue-600 mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/assets?condition=Repair+Needed">
+          <Card className="border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-900/50 cursor-pointer hover:opacity-90 transition-opacity">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-blue-700 dark:text-blue-500">Under Repair</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold text-blue-700 dark:text-blue-500">{dashboard.assetsUnderRepair}</span>
+                <Wrench className="w-5 h-5 text-blue-600 mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
 
-        <Card className="border-purple-200 bg-purple-50/50 dark:bg-purple-950/20 dark:border-purple-900/50">
-          <CardHeader className="p-4 pb-2">
-            <CardTitle className="text-xs font-medium uppercase tracking-wider text-purple-700 dark:text-purple-500">Pending Approvals</CardTitle>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="flex items-end justify-between">
-              <span className="text-3xl font-bold text-purple-700 dark:text-purple-500">{dashboard.pendingApprovals}</span>
-              <CheckSquare className="w-5 h-5 text-purple-600 mb-1" />
-            </div>
-          </CardContent>
-        </Card>
+        <Link href="/approvals">
+          <Card className="border-purple-200 bg-purple-50/50 dark:bg-purple-950/20 dark:border-purple-900/50 cursor-pointer hover:opacity-90 transition-opacity">
+            <CardHeader className="p-4 pb-2">
+              <CardTitle className="text-xs font-medium uppercase tracking-wider text-purple-700 dark:text-purple-500">Pending Approvals</CardTitle>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <div className="flex items-end justify-between">
+                <span className="text-3xl font-bold text-purple-700 dark:text-purple-500">{dashboard.pendingApprovals}</span>
+                <CheckSquare className="w-5 h-5 text-purple-600 mb-1" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
@@ -184,7 +199,9 @@ export default function Dashboard() {
                   <tr key={tx.id} className="hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3 whitespace-nowrap">{new Date(tx.transactionDate).toLocaleDateString()}</td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-foreground">{tx.itemName}</div>
+                      <Link href={`/inventory/items/${tx.itemId}`} className="font-medium text-foreground hover:text-primary hover:underline">
+                        {tx.itemName}
+                      </Link>
                       <div className="text-xs text-muted-foreground">{tx.itemCode}</div>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">

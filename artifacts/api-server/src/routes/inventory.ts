@@ -54,7 +54,7 @@ router.get("/items", requireAuth, async (req, res) => {
 router.post("/items", requireAuth, async (req, res) => {
   try {
     const user = req.session.user!;
-    const { departmentId, itemName, itemCode, category, itemType, description, usedFor, unit, openingStock, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, remarks } = req.body;
+    const { departmentId, itemName, itemCode, category, itemType, description, usedFor, unit, openingStock, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, remarks, itemPhoto } = req.body;
     const [item] = await db.insert(inventoryItemsTable).values({
       tenantId: user.tenantId!,
       departmentId,
@@ -66,6 +66,7 @@ router.post("/items", requireAuth, async (req, res) => {
       reorderLevel: reorderLevel ?? 0,
       locationId: locationId ?? null,
       rackNo, shelfNo, remarks,
+      itemPhoto: itemPhoto ?? null,
       createdBy: user.id,
     }).returning();
     res.status(201).json(await enrichItem(item));
@@ -92,8 +93,8 @@ router.get("/items/:id", requireAuth, async (req, res) => {
 router.put("/items/:id", requireAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const { itemName, category, itemType, description, usedFor, unit, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, status, remarks } = req.body;
-    const [item] = await db.update(inventoryItemsTable).set({ itemName, category, itemType, description, usedFor, unit, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, status, remarks }).where(eq(inventoryItemsTable.id, id)).returning();
+    const { itemName, category, itemType, description, usedFor, unit, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, status, remarks, itemPhoto } = req.body;
+    const [item] = await db.update(inventoryItemsTable).set({ itemName, category, itemType, description, usedFor, unit, minimumStockLevel, reorderLevel, locationId, rackNo, shelfNo, status, remarks, itemPhoto }).where(eq(inventoryItemsTable.id, id)).returning();
     if (!item) { res.status(404).json({ error: "Not found" }); return; }
     res.json(await enrichItem(item));
   } catch (err) {

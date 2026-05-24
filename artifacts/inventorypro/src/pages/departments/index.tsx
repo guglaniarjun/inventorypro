@@ -1,23 +1,58 @@
 import React from "react";
-import { useListDepartments, getListDepartmentsQueryKey } from "@workspace/api-client-react";
+import { useListDepartments, getListDepartmentsQueryKey, useCreateDepartment } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Plus, Search, Building2, Package, Box } from "lucide-react";
+import { Plus, Building2, Package, Box } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function DepartmentsList() {
   const [page, setPage] = React.useState(1);
+  const [open, setOpen] = React.useState(false);
+  const queryClient = useQueryClient();
+
+  const [form, setForm] = React.useState({
+    departmentName: "",
+    departmentCode: "",
+    inchargeName: "",
+    location: "",
+    phone: "",
+  });
 
   const { data, isLoading } = useListDepartments({
     page,
-    limit: 20,
-  }, {
+    limit: 50,
+  } as any, {
     query: {
-      queryKey: getListDepartmentsQueryKey({ page, limit: 20 })
+      queryKey: getListDepartmentsQueryKey({ page, limit: 50 })
     }
   });
+
+  const createMutation = useCreateDepartment();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.departmentName.trim()) {
+      toast.error("Department name is required");
+      return;
+    }
+    createMutation.mutate({ data: form as any }, {
+      onSuccess: () => {
+        toast.success("Department created successfully");
+        setOpen(false);
+        setForm({ departmentName: "", departmentCode: "", inchargeName: "", location: "", phone: "" });
+        queryClient.invalidateQueries({ queryKey: getListDepartmentsQueryKey({ page, limit: 50 }) });
+      },
+      onError: () => {
+        toast.error("Failed to create department");
+      }
+    });
+  };
 
   return (
     <div className="p-6 space-y-6 max-w-7xl mx-auto">
@@ -26,7 +61,7 @@ export default function DepartmentsList() {
           <h1 className="text-3xl font-bold tracking-tight">Departments</h1>
           <p className="text-muted-foreground mt-1">Manage organizational units and their stock locations.</p>
         </div>
-        <Button>
+        <Button onClick={() => setOpen(true)}>
           <Plus className="w-4 h-4 mr-2" />
           Add Department
         </Button>
@@ -68,16 +103,16 @@ export default function DepartmentsList() {
                       <td className="px-4 py-3 text-muted-foreground">{dept.inchargeName || '-'}</td>
                       <td className="px-4 py-3 text-muted-foreground">{dept.location || '-'}</td>
                       <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end items-center gap-1">
+                        <Link href={`/inventory/items?departmentId=${dept.id}`} className="flex justify-end items-center gap-1 hover:text-primary">
                           <span className="font-mono">{dept.itemCount}</span>
                           <Package className="w-3 h-3 text-muted-foreground" />
-                        </div>
+                        </Link>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="flex justify-end items-center gap-1">
+                        <Link href={`/assets?departmentId=${dept.id}`} className="flex justify-end items-center gap-1 hover:text-primary">
                           <span className="font-mono">{dept.assetCount}</span>
                           <Box className="w-3 h-3 text-muted-foreground" />
-                        </div>
+                        </Link>
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
@@ -99,26 +134,80 @@ export default function DepartmentsList() {
               Page {data.meta.page} of {data.meta.totalPages}
             </span>
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={page === 1}
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-              >
-                Previous
-              </Button>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                disabled={page === data.meta.totalPages}
-                onClick={() => setPage(p => Math.min(data.meta.totalPages, p + 1))}
-              >
-                Next
-              </Button>
+              <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</Button>
+              <Button variant="outline" size="sm" disabled={page === data.meta.totalPages} onClick={() => setPage(p => Math.min(data.meta.totalPages, p + 1))}>Next</Button>
             </div>
           </CardContent>
         )}
       </Card>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add New Department</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmit}>
+            <div className="space-y-4 py-2">
+              <div>
+                <Label htmlFor="deptName">Department Name *</Label>
+                <Input
+                  id="deptName"
+                  className="mt-1"
+                  placeholder="e.g. Physics Laboratory"
+                  value={form.departmentName}
+                  onChange={e => setForm(f => ({ ...f, departmentName: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="deptCode">Department Code</Label>
+                <Input
+                  id="deptCode"
+                  className="mt-1"
+                  placeholder="e.g. PHY-LAB"
+                  value={form.departmentCode}
+                  onChange={e => setForm(f => ({ ...f, departmentCode: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="deptIncharge">In-Charge Name</Label>
+                <Input
+                  id="deptIncharge"
+                  className="mt-1"
+                  placeholder="Full name"
+                  value={form.inchargeName}
+                  onChange={e => setForm(f => ({ ...f, inchargeName: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="deptLocation">Location</Label>
+                <Input
+                  id="deptLocation"
+                  className="mt-1"
+                  placeholder="e.g. Block A, Room 102"
+                  value={form.location}
+                  onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="deptPhone">Phone</Label>
+                <Input
+                  id="deptPhone"
+                  className="mt-1"
+                  placeholder="Contact number"
+                  value={form.phone}
+                  onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+                />
+              </div>
+            </div>
+            <DialogFooter className="mt-4">
+              <Button variant="outline" type="button" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={createMutation.isPending}>
+                {createMutation.isPending ? "Creating..." : "Create Department"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

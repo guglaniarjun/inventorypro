@@ -140,18 +140,18 @@ router.get("/", requireAuth, async (req, res) => {
 router.post("/", requireAuth, async (req, res) => {
   try {
     const user = req.session.user!;
-    const { assetName, assetCode, assetCategory, departmentId, currentLocationId, assignedToPersonName, quantity, isBulkAsset, purchaseDate, purchaseValue, vendorName, invoiceNumber, warrantyStartDate, warrantyEndDate, amcDetails, condition, remarks } = req.body;
+    const { assetName, assetCode, assetCategory, departmentId, currentLocationId, assignedToPersonName, quantity, isBulkAsset, purchaseDate, purchaseValue, vendorName, invoiceNumber, warrantyStartDate, warrantyEndDate, amcDetails, condition, remarks, assetPhoto } = req.body;
     const [asset] = await db.insert(assetsTable).values({
       tenantId: user.tenantId!, assetName, assetCode, assetCategory,
       departmentId, currentLocationId: currentLocationId ?? null,
       assignedToPersonName: assignedToPersonName ?? null,
       quantity: quantity ?? 1, isBulkAsset: isBulkAsset ?? false,
-      purchaseDate: purchaseDate ?? null,
-      purchaseValue: purchaseValue ?? null,
-      vendorName: vendorName ?? null, invoiceNumber: invoiceNumber ?? null,
-      warrantyStartDate: warrantyStartDate ?? null, warrantyEndDate: warrantyEndDate ?? null,
+      purchaseDate: purchaseDate || null,
+      purchaseValue: purchaseValue || null,
+      vendorName: vendorName || null, invoiceNumber: invoiceNumber || null,
+      warrantyStartDate: warrantyStartDate || null, warrantyEndDate: warrantyEndDate || null,
       amcDetails: amcDetails ?? null, condition: condition ?? "Good",
-      remarks: remarks ?? null, createdBy: user.id,
+      remarks: remarks ?? null, assetPhoto: assetPhoto ?? null, createdBy: user.id,
     }).returning();
     res.status(201).json(await enrichAsset(asset));
   } catch (err) {
@@ -181,8 +181,8 @@ router.get("/:id", requireAuth, async (req, res) => {
 router.put("/:id", requireAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    const { assetName, assetCategory, departmentId, currentLocationId, assignedToPersonName, purchaseValue, vendorName, warrantyEndDate, amcDetails, condition, status, remarks } = req.body;
-    const [asset] = await db.update(assetsTable).set({ assetName, assetCategory, departmentId, currentLocationId, assignedToPersonName, purchaseValue, vendorName, warrantyEndDate, amcDetails, condition, status, remarks }).where(eq(assetsTable.id, id)).returning();
+    const { assetName, assetCategory, departmentId, currentLocationId, assignedToPersonName, purchaseValue, vendorName, warrantyEndDate, amcDetails, condition, status, remarks, assetPhoto } = req.body;
+    const [asset] = await db.update(assetsTable).set({ assetName, assetCategory, departmentId, currentLocationId, assignedToPersonName, purchaseValue, vendorName, warrantyEndDate, amcDetails, condition, status, remarks, assetPhoto }).where(eq(assetsTable.id, id)).returning();
     if (!asset) { res.status(404).json({ error: "Not found" }); return; }
     res.json(await enrichAsset(asset));
   } catch (err) {
