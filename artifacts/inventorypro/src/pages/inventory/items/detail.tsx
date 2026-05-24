@@ -1,10 +1,14 @@
 import React from "react";
-import { useParams, Link, useLocation } from "wouter";
-import { useGetInventoryItem, getGetInventoryItemQueryKey, useCreateTransaction } from "@workspace/api-client-react";
+import { useParams, Link } from "wouter";
+import {
+  useGetInventoryItem, getGetInventoryItemQueryKey,
+  useCreateTransaction,
+  useListDepartments, getListDepartmentsQueryKey,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChevronLeft, MapPin, ImageIcon, TrendingUp, TrendingDown, ArrowLeftRight } from "lucide-react";
+import { ChevronLeft, MapPin, TrendingUp, TrendingDown, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -34,25 +38,53 @@ export default function ItemDetail() {
   const [quantity, setQuantity] = React.useState(1);
   const [txDate, setTxDate] = React.useState(new Date().toISOString().slice(0, 10));
   const [txRemarks, setTxRemarks] = React.useState("");
+  const [fromDeptId, setFromDeptId] = React.useState("");
+  const [toDeptId, setToDeptId] = React.useState("");
+  const [fromText, setFromText] = React.useState("");
+  const [toText, setToText] = React.useState("");
+
+  const { data: deptData } = useListDepartments({ limit: 100 } as any, {
+    query: { queryKey: getListDepartmentsQueryKey({ limit: 100 }) }
+  });
 
   const transactionMutation = useCreateTransaction();
 
+  const isTransfer = txType === "Transfer";
+  const isStockIn = ["Purchase/Stock In", "Return"].includes(txType);
+  const isStockOut = ["Usage/Stock Out", "Issue to Staff"].includes(txType);
+
+  const resetForm = () => {
+    setTxRemarks(""); setQuantity(1);
+    setFromDeptId(""); setToDeptId("");
+    setFromText(""); setToText("");
+  };
+
   const handleStockAction = () => {
     if (!item) return;
+
+    // Build remarks with from/to context for non-transfer types
+    let finalRemarks = txRemarks;
+    if (isStockIn && fromText) {
+      finalRemarks = `From: ${fromText}${txRemarks ? ` | ${txRemarks}` : ""}`;
+    } else if (isStockOut && toText) {
+      finalRemarks = `To: ${toText}${txRemarks ? ` | ${txRemarks}` : ""}`;
+    }
+
     transactionMutation.mutate({
       data: {
         itemId: item.id,
         transactionType: txType,
         quantity,
         transactionDate: txDate,
-        remarks: txRemarks,
+        remarks: finalRemarks || undefined,
+        fromDepartmentId: isTransfer && fromDeptId ? Number(fromDeptId) : undefined,
+        toDepartmentId: isTransfer && toDeptId ? Number(toDeptId) : undefined,
       } as any
     }, {
       onSuccess: () => {
         toast.success(`Stock ${TX_TYPES_IN.includes(txType) ? "added" : "removed"} successfully`);
         setStockOpen(false);
-        setTxRemarks("");
-        setQuantity(1);
+        resetForm();
         queryClient.invalidateQueries({ queryKey: getGetInventoryItemQueryKey(id) });
       },
       onError: () => {
@@ -226,15 +258,17 @@ export default function ItemDetail() {
         </CardContent>
       </Card>
 
-      <Dialog open={stockOpen} onOpenChange={setStockOpen}>
+      <Dialog open={stockOpen} onOpenChange={(o) => { if (!o) resetForm(); setStockOpen(o); }}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Stock Action — {item.itemName}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+
+            {/* Transaction Type */}
             <div>
               <Label>Transaction Type</Label>
-              <Select value={txType} onValueChange={setTxType}>
+              <Select value={txType} onValueChange={(v) => { setTxType(v); setFromDeptId(""); setToDeptId(""); setFromText(""); setToText(""); }}>
                 <SelectTrigger className="mt-1">
                   <SelectValue />
                 </SelectTrigger>
@@ -243,8 +277,7 @@ export default function ItemDetail() {
                   {TX_TYPES_IN.map(t => (
                     <SelectItem key={t} value={t}>
                       <span className="flex items-center gap-2">
-                        <TrendingUp className="w-3 h-3 text-green-600" />
-                        {t}
+                        <TrendingUp className="w-3 h-3 text-green-600" />{t}
                       </span>
                     </SelectItem>
                   ))}
@@ -252,14 +285,76 @@ export default function ItemDetail() {
                   {TX_TYPES_OUT.map(t => (
                     <SelectItem key={t} value={t}>
                       <span className="flex items-center gap-2">
-                        <TrendingDown className="w-3 h-3 text-red-600" />
-                        {t}
+                        <TrendingDown className="w-3 h-3 text-red-600" />{t}
                       </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
+
+            {/* From / To — Transfer: department dropdowns */}
+            {isTransfer && (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>From Department</Label>
+                  <Select value={fromDeptId} onValueChange={setFromDeptId}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select dept" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {deptData?.data.map(d => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.departmentName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>To Department</Label>
+                  <Select value={toDeptId} onValueChange={setToDeptId}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select dept" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {deptData?.data.map(d => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.departmentName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
+
+            {/* From — Purchase/Stock In, Return: supplier/source text */}
+            {isStockIn && (
+              <div>
+                <Label>Received From <span className="text-muted-foreground font-normal">(supplier / source)</span></Label>
+                <Input
+                  className="mt-1"
+                  placeholder="e.g. ABC Supplies Pvt. Ltd."
+                  value={fromText}
+                  onChange={e => setFromText(e.target.value)}
+                />
+              </div>
+            )}
+
+            {/* To — Usage/Stock Out, Issue to Staff: recipient text */}
+            {isStockOut && (
+              <div>
+                <Label>
+                  {txType === "Issue to Staff" ? "Issued To" : "Used By / For"}
+                  <span className="text-muted-foreground font-normal"> (person or department)</span>
+                </Label>
+                <Input
+                  className="mt-1"
+                  placeholder={txType === "Issue to Staff" ? "e.g. Dr. Sharma" : "e.g. Physics Lab experiment"}
+                  value={toText}
+                  onChange={e => setToText(e.target.value)}
+                />
+              </div>
+            )}
+
+            {/* Quantity + Date */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label>Quantity ({item.unit})</Label>
@@ -281,6 +376,8 @@ export default function ItemDetail() {
                 />
               </div>
             </div>
+
+            {/* Remarks */}
             <div>
               <Label>Remarks</Label>
               <Textarea
@@ -291,6 +388,8 @@ export default function ItemDetail() {
                 rows={2}
               />
             </div>
+
+            {/* Stock preview */}
             <div className="rounded-lg bg-muted/50 p-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Current Stock</span>
@@ -313,8 +412,9 @@ export default function ItemDetail() {
               </div>
             </div>
           </div>
+
           <DialogFooter>
-            <Button variant="outline" onClick={() => setStockOpen(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => { resetForm(); setStockOpen(false); }}>Cancel</Button>
             <Button
               onClick={handleStockAction}
               disabled={transactionMutation.isPending || quantity < 1}
