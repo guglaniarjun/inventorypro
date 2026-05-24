@@ -65,10 +65,12 @@ import type {
   InventoryReport,
   ListActivityLogsParams,
   ListApprovalsParams,
+  ListAssetCategories200,
   ListAssetMovementsParams,
   ListAssetsParams,
   ListAuditsParams,
   ListDepartmentsParams,
+  ListInventoryCategories200,
   ListInventoryItemsParams,
   ListLocationsParams,
   ListTenantsParams,
@@ -1903,6 +1905,83 @@ export const useDeleteLocation = <TError = ErrorType<unknown>,
       return useMutation(getDeleteLocationMutationOptions(options));
     }
 
+export const getListInventoryCategoriesUrl = () => {
+
+
+
+
+  return `/api/inventory/items/categories`
+}
+
+/**
+ * @summary List distinct inventory item categories
+ */
+export const listInventoryCategories = async ( options?: RequestInit): Promise<ListInventoryCategories200> => {
+
+  return customFetch<ListInventoryCategories200>(getListInventoryCategoriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListInventoryCategoriesQueryKey = () => {
+    return [
+    `/api/inventory/items/categories`
+    ] as const;
+    }
+
+
+export const getListInventoryCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof listInventoryCategories>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInventoryCategories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListInventoryCategoriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listInventoryCategories>>> = ({ signal }) => listInventoryCategories({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listInventoryCategories>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListInventoryCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listInventoryCategories>>>
+export type ListInventoryCategoriesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List distinct inventory item categories
+ */
+
+export function useListInventoryCategories<TData = Awaited<ReturnType<typeof listInventoryCategories>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInventoryCategories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListInventoryCategoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getListInventoryItemsUrl = (params?: ListInventoryItemsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2497,6 +2576,83 @@ export function useGetTransaction<TData = Awaited<ReturnType<typeof getTransacti
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetTransactionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getListAssetCategoriesUrl = () => {
+
+
+
+
+  return `/api/assets/categories`
+}
+
+/**
+ * @summary List distinct asset categories
+ */
+export const listAssetCategories = async ( options?: RequestInit): Promise<ListAssetCategories200> => {
+
+  return customFetch<ListAssetCategories200>(getListAssetCategoriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAssetCategoriesQueryKey = () => {
+    return [
+    `/api/assets/categories`
+    ] as const;
+    }
+
+
+export const getListAssetCategoriesQueryOptions = <TData = Awaited<ReturnType<typeof listAssetCategories>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAssetCategories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAssetCategoriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAssetCategories>>> = ({ signal }) => listAssetCategories({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAssetCategories>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAssetCategoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listAssetCategories>>>
+export type ListAssetCategoriesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List distinct asset categories
+ */
+
+export function useListAssetCategories<TData = Awaited<ReturnType<typeof listAssetCategories>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAssetCategories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAssetCategoriesQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

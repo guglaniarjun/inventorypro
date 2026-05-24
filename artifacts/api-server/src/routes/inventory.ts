@@ -23,6 +23,23 @@ async function enrichItem(item: any) {
   return { ...item, departmentName, locationPath, isLowStock };
 }
 
+router.get("/items/categories", requireAuth, async (req, res) => {
+  try {
+    const user = req.session.user!;
+    const conditions: any[] = [];
+    if (user.tenantId) conditions.push(eq(inventoryItemsTable.tenantId, user.tenantId));
+    const rows = await db
+      .selectDistinct({ category: inventoryItemsTable.category })
+      .from(inventoryItemsTable)
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(inventoryItemsTable.category);
+    res.json({ data: rows.map(r => r.category).filter(Boolean) });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get("/items", requireAuth, async (req, res) => {
   try {
     const user = req.session.user!;

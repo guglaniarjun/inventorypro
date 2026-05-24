@@ -1,5 +1,5 @@
 import React from "react";
-import { useListInventoryItems, getListInventoryItemsQueryKey, useListDepartments, getListDepartmentsQueryKey } from "@workspace/api-client-react";
+import { useListInventoryItems, getListInventoryItemsQueryKey, useListDepartments, getListDepartmentsQueryKey, useListInventoryCategories, getListInventoryCategoriesQueryKey } from "@workspace/api-client-react";
 import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 
-const INVENTORY_CATEGORIES = ["Stationery", "Cleaning", "Sports", "Lab", "Kitchen", "IT Equipment", "Medical", "Furniture", "Electrical", "Tools", "Safety", "Other"];
 
 type SortField = "itemName" | "category" | "departmentName" | "currentStock" | "status";
 type SortDir = "asc" | "desc";
@@ -45,6 +44,10 @@ export default function InventoryItemsList() {
 
   const { data: deptData } = useListDepartments({ limit: 100 } as any, {
     query: { queryKey: getListDepartmentsQueryKey({ limit: 100 }) }
+  });
+
+  const { data: categoriesData } = useListInventoryCategories({
+    query: { queryKey: getListInventoryCategoriesQueryKey() }
   });
 
   const handleSort = (field: SortField) => {
@@ -181,7 +184,7 @@ export default function InventoryItemsList() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    {INVENTORY_CATEGORIES.map(c => (
+                    {(categoriesData?.data ?? []).map(c => (
                       <SelectItem key={c} value={c}>{c}</SelectItem>
                     ))}
                   </SelectContent>

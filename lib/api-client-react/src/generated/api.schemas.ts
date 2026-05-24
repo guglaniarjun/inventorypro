@@ -824,6 +824,10 @@ campusName?: string;
 buildingName?: string;
 };
 
+export type ListInventoryCategories200 = {
+  data?: string[];
+};
+
 export type ListInventoryItemsParams = {
 page?: number;
 limit?: number;
@@ -844,6 +848,10 @@ transactionType?: string;
 approvalStatus?: string;
 fromDate?: string;
 toDate?: string;
+};
+
+export type ListAssetCategories200 = {
+  data?: string[];
 };
 
 export type ListAssetsParams = {

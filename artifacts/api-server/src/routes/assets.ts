@@ -25,6 +25,23 @@ async function enrichAsset(asset: any) {
   };
 }
 
+router.get("/categories", requireAuth, async (req, res) => {
+  try {
+    const user = req.session.user!;
+    const conditions: any[] = [];
+    if (user.tenantId) conditions.push(eq(assetsTable.tenantId, user.tenantId));
+    const rows = await db
+      .selectDistinct({ assetCategory: assetsTable.assetCategory })
+      .from(assetsTable)
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(assetsTable.assetCategory);
+    res.json({ data: rows.map(r => r.assetCategory).filter(Boolean) });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get("/movements", requireAuth, async (req, res) => {
   try {
     const user = req.session.user!;

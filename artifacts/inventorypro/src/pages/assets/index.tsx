@@ -1,5 +1,5 @@
 import React from "react";
-import { useListAssets, getListAssetsQueryKey, useListDepartments, getListDepartmentsQueryKey } from "@workspace/api-client-react";
+import { useListAssets, getListAssetsQueryKey, useListDepartments, getListDepartmentsQueryKey, useListAssetCategories, getListAssetCategoriesQueryKey } from "@workspace/api-client-react";
 import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { exportToExcel, exportToPDF } from "@/lib/export";
 
-const ASSET_CATEGORIES = ["IT Equipment", "Furniture", "Vehicle", "Machinery", "Lab Equipment", "Kitchen Equipment", "Sports Equipment", "Medical Equipment", "Electrical", "Other"];
 
 type SortField = "assetName" | "assetCategory" | "departmentName" | "condition" | "status";
 type SortDir = "asc" | "desc";
@@ -45,6 +44,10 @@ export default function AssetsList() {
 
   const { data: deptData } = useListDepartments({ limit: 100 } as any, {
     query: { queryKey: getListDepartmentsQueryKey({ limit: 100 }) }
+  });
+
+  const { data: categoriesData } = useListAssetCategories({
+    query: { queryKey: getListAssetCategoriesQueryKey() }
   });
 
   const handleSort = (field: SortField) => {
@@ -170,7 +173,7 @@ export default function AssetsList() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Categories</SelectItem>
-                    {ASSET_CATEGORIES.map(c => (
+                    {(categoriesData?.data ?? []).map(c => (
                       <SelectItem key={c} value={c}>{c}</SelectItem>
                     ))}
                   </SelectContent>

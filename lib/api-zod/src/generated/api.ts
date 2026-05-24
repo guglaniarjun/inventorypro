@@ -550,6 +550,14 @@ export const DeleteLocationResponse = zod.object({
 
 
 /**
+ * @summary List distinct inventory item categories
+ */
+export const ListInventoryCategoriesResponse = zod.object({
+  "data": zod.array(zod.string()).optional()
+})
+
+
+/**
  * @summary List inventory items
  */
 export const listInventoryItemsQueryPageDefault = 1;
@@ -853,6 +861,14 @@ export const GetTransactionResponse = zod.object({
   "approvedByName": zod.string().nullish(),
   "approvalStatus": zod.string(),
   "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List distinct asset categories
+ */
+export const ListAssetCategoriesResponse = zod.object({
+  "data": zod.array(zod.string()).optional()
 })
 
 

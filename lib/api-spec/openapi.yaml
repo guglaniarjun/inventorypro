@@ -493,6 +493,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
 
+  # ─── Inventory Categories ────────────────────────────────────────────────────
+  /inventory/items/categories:
+    get:
+      operationId: listInventoryCategories
+      tags: [inventory]
+      summary: List distinct inventory item categories
+      responses:
+        "200":
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+
   # ─── Inventory Items ─────────────────────────────────────────────────────────
   /inventory/items:
     get:
@@ -680,6 +699,24 @@ paths:
                 $ref: "#/components/schemas/Transaction"
 
   # ─── Assets ──────────────────────────────────────────────────────────────────
+  /assets/categories:
+    get:
+      operationId: listAssetCategories
+      tags: [assets]
+      summary: List distinct asset categories
+      responses:
+        "200":
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+
   /assets:
     get:
       operationId: listAssets
