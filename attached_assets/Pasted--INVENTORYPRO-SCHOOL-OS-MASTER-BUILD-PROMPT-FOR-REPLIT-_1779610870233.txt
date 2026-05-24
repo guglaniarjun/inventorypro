@@ -1,0 +1,1004 @@
+# INVENTORYPRO SCHOOL OS — MASTER BUILD PROMPT FOR REPLIT
+
+You are an elite senior full-stack SaaS architect, product engineer, UI/UX designer, database architect, QA engineer, DevOps engineer, and enterprise systems consultant.
+
+Your task is to build a complete production-ready SaaS web application in one go named:
+
+# InventoryPro School OS
+
+This is a tenant-based Inventory + Asset Management System for schools, institutions, hostels, offices, factories, and multi-department organizations.
+
+IMPORTANT:
+Before writing any code, ask me ALL necessary clarification questions in ONE organized message under these headings only:
+
+1. Organization & Tenant Setup
+2. User Roles & Permissions
+3. Departments
+4. Inventory Rules
+5. Asset Rules
+6. Approval Rules
+7. Reports & Exports
+8. UI Preferences
+9. Deployment Preferences
+
+Do NOT ask random questions later unless absolutely unavoidable.
+
+After I answer, build the complete app end-to-end without repeated intervention.
+
+---
+
+# 1. PRODUCT OBJECTIVE
+
+Build a complete multi-tenant web app where each tenant/organization can manage:
+
+* Department-wise inventory
+* Consumable stock
+* Non-consumable stock
+* Tools and spare parts
+* Fixed and movable assets
+* Asset location and distribution
+* Stock purchase and usage
+* Damage / repair / scrap records
+* Department-wise user access
+* Admin dashboards
+* Audit and physical verification
+* Global search
+* Excel/PDF export everywhere
+* Drill-down command-center UI
+
+The app must be:
+
+* Mobile friendly
+* Easy for school staff
+* Powerful for admin monitoring
+* Ready for future SaaS scaling
+
+---
+
+# 2. TECH STACK
+
+Frontend:
+
+* React / Next.js
+* Tailwind CSS
+* Mobile-first responsive UI
+* Clean reusable component architecture
+
+Backend:
+
+* Node.js + Express or Next.js API routes
+* REST APIs
+* Validation + proper error handling
+
+Database:
+
+* PostgreSQL
+* Prisma ORM preferred
+
+Authentication:
+
+* Username/password login
+* JWT/session auth
+* Role-based access control
+* Tenant-aware authentication
+
+File Upload:
+
+* Local storage initially
+* Architecture ready for Cloudinary/S3 later
+
+Exports:
+
+* Excel using SheetJS/xlsx
+* PDF using jsPDF/pdfmake/server-side PDF generation
+* Print-friendly layouts
+
+Deployment:
+
+* Replit compatible
+* VPS deployable later
+* Environment variable support
+* Seed data included
+* README setup guide included
+
+---
+
+# 3. MULTI-TENANT SAAS ARCHITECTURE
+
+Every major table must include tenant_id.
+
+Each tenant represents one organization/school/company.
+
+Tenant isolation rules:
+
+* Users cannot access another tenant’s data
+* Departments are tenant-specific
+* Inventory is tenant-specific
+* Assets are tenant-specific
+* Reports are tenant-specific
+
+Platform Super Admin can manage all tenants.
+
+Create tenant model:
+
+Tenant:
+
+* id
+* name
+* code
+* address
+* contact_person
+* phone
+* email
+* subscription_plan
+* status
+* created_at
+* updated_at
+
+---
+
+# 4. USER ROLES
+
+Create proper RBAC.
+
+Roles:
+
+1. Platform Super Admin
+
+* Manage all tenants
+* Create tenants
+* Suspend tenants
+* View platform stats
+
+2. Tenant Super Admin
+
+* Full tenant control
+* Manage departments
+* Manage users
+* View all reports
+* Export all data
+
+3. Admin / Manager
+
+* View all departments
+* Approve stock adjustments
+* Monitor dashboards
+
+4. Department Incharge
+
+* Manage own department
+* Add/update inventory
+* Manage assets
+* Create stock transactions
+
+5. Staff User
+
+* Limited access
+* Request stock
+* Report damage
+
+6. Auditor
+
+* Physical verification
+* Audit entry
+* Audit reports
+
+---
+
+# 5. CORE MODULES
+
+Build these complete modules:
+
+A. Tenant Management
+B. User Management
+C. Department Management
+D. Location Management
+E. Inventory Management
+F. Stock Transactions
+G. Asset Management
+H. Asset Movement / Distribution
+I. Damage / Repair / Scrap
+J. Audit / Physical Verification
+K. Admin Dashboard
+L. Department Dashboard
+M. Global Search
+N. Reports
+O. Excel/PDF/Print Export
+P. Settings
+Q. Activity Log / Audit Trail
+
+---
+
+# 6. DEPARTMENT MANAGEMENT
+
+Department fields:
+
+* id
+* tenant_id
+* department_name
+* department_code
+* incharge_name
+* location
+* phone
+* status
+
+Seed departments:
+
+* Security
+* Housekeeping
+* Kitchen
+* Hostel
+* Sports
+* Physics Lab
+* Chemistry Lab
+* Biology Lab
+* Maths Lab
+* Computer Lab
+* Music Room
+* Dance Room
+* Art Room
+* Activities Store
+* Maintenance
+* Electrical
+* Plumbing
+* Carpentry
+* Office
+* Transport
+* Library
+* Accounts
+* Admin Office
+
+---
+
+# 7. LOCATION MANAGEMENT
+
+Create hierarchical location structure:
+
+Campus > Building > Floor > Room > Rack > Shelf > Bin/Position
+
+Location fields:
+
+* tenant_id
+* campus_name
+* building_name
+* floor_name
+* room_name
+* rack_no
+* shelf_no
+* bin_no
+* description
+* status
+
+Locations must work for BOTH:
+
+* inventory
+* assets
+
+Examples:
+
+* Main Campus > Hostel Block A > Floor 1 > Room H-104
+* Main Campus > Academic Block > Physics Lab > Rack 2 > Shelf B
+
+---
+
+# 8. INVENTORY MANAGEMENT
+
+Inventory includes:
+
+* consumables
+* spare parts
+* tools
+* store items
+* non-consumables
+
+Inventory item fields:
+
+* tenant_id
+* department_id
+* item_photo
+* item_name
+* item_code
+* category
+* item_type
+* description
+* used_for
+* unit
+* opening_stock
+* current_stock
+* minimum_stock_level
+* reorder_level
+* location_id
+* rack_no
+* shelf_no
+* status
+* remarks
+* created_by
+* created_at
+* updated_at
+
+Item types:
+
+* Consumable
+* Non-Consumable
+* Tool
+* Spare Part
+* Store Item
+
+Statuses:
+
+* Active
+* Low Stock
+* Damaged
+* Discarded
+* Lost
+* Inactive
+
+IMPORTANT:
+Current stock must NEVER be edited directly after item creation.
+
+All stock changes must happen through transactions only.
+
+---
+
+# 9. STOCK TRANSACTIONS
+
+Transaction types:
+
+* Opening Stock
+* Purchase / Stock In
+* Usage / Stock Out
+* Issue to Staff
+* Return
+* Damage
+* Repair
+* Transfer
+* Discard / Scrap
+* Physical Audit Adjustment
+
+Fields:
+
+* tenant_id
+* item_id
+* department_id
+* transaction_type
+* quantity
+* before_stock
+* after_stock
+* from_department_id
+* to_department_id
+* from_location_id
+* to_location_id
+* transaction_date
+* remarks
+* photo_proof
+* entered_by
+* approved_by
+* approval_status
+* created_at
+
+Rules:
+
+* No transaction deletion
+* Full audit trail
+* History visible from item profile
+* Stock cannot go negative unless admin override
+
+---
+
+# 10. ASSET MANAGEMENT
+
+Assets include:
+
+* benches
+* chairs
+* stools
+* tables
+* beds
+* almirahs
+* telephones
+* fans
+* coolers
+* ACs
+* computers
+* printers
+* lab equipment
+* sports equipment
+* office furniture
+* hostel furniture
+
+IMPORTANT:
+Inventory and assets must use separate logic.
+
+Inventory = quantity stock tracking
+Assets = location + ownership + movement + condition tracking
+
+Asset fields:
+
+* tenant_id
+* asset_photo
+* asset_name
+* asset_code
+* qr_code
+* asset_category
+* department_id
+* current_location_id
+* assigned_to_user_id
+* assigned_to_person_name
+* quantity
+* is_bulk_asset
+* purchase_date
+* purchase_value
+* vendor_name
+* invoice_number
+* warranty_start_date
+* warranty_end_date
+* amc_details
+* condition
+* status
+* remarks
+* created_by
+* created_at
+* updated_at
+
+Condition:
+
+* Excellent
+* Good
+* Average
+* Repair Needed
+* Damaged
+* Scrap
+
+Status:
+
+* In Use
+* In Store
+* Under Repair
+* Transferred
+* Discarded
+* Lost
+
+---
+
+# 11. ASSET MOVEMENT / DISTRIBUTION
+
+Movement types:
+
+* Issue to location
+* Transfer room
+* Transfer department
+* Assign to person
+* Return to store
+* Send for repair
+* Return from repair
+* Scrap/discard
+* Physical verification adjustment
+
+Movement fields:
+
+* tenant_id
+* asset_id
+* movement_type
+* quantity
+* from_department_id
+* to_department_id
+* from_location_id
+* to_location_id
+* from_person
+* to_person
+* movement_date
+* moved_by
+* approved_by
+* remarks
+* photo_proof
+
+Rules:
+
+* Asset location updates automatically
+* Full movement history maintained
+* Bulk asset distribution supported
+* Unique asset codes supported
+
+---
+
+# 12. AUDIT / PHYSICAL VERIFICATION
+
+Create separate audit systems for:
+
+1. Inventory
+2. Assets
+
+Inventory audit:
+
+* expected stock
+* physical stock
+* shortage/excess
+* remarks
+* auditor
+* audit date
+
+Asset audit:
+
+* expected location
+* actual location
+* condition found
+* missing assets
+* damage status
+* quantity mismatch
+* remarks
+* photo proof
+
+Audit dashboard must show:
+
+* shortages
+* excess
+* missing assets
+* damaged assets
+* repair-needed assets
+* location mismatches
+
+---
+
+# 13. DASHBOARDS
+
+Build command-center dashboards.
+
+Admin dashboard cards:
+
+* Total Departments
+* Total Inventory Items
+* Total Assets
+* Low Stock Items
+* Damaged Items
+* Assets Under Repair
+* Scrap Items
+* Pending Approvals
+* Recent Transactions
+* Audit Mismatches
+
+Charts:
+
+* Inventory by Department
+* Assets by Department
+* Low Stock Trend
+* Asset Condition Summary
+* Monthly Usage Trend
+* Damage Trend
+
+Department dashboard:
+
+* Total Items
+* Total Assets
+* Low Stock
+* Damaged
+* Recently Used
+* Purchase Needed
+* Pending Audit
+
+---
+
+# 14. FULL DRILL-DOWN UI REQUIREMENT
+
+EVERYTHING meaningful must be clickable.
+
+Examples:
+
+* Click Total Items → item list
+* Click Low Stock → filtered low-stock view
+* Click department card → department dashboard
+* Click chart segment → filtered data
+* Click asset → asset profile
+* Click stock count → movement history
+* Click room → all assets/items in room
+
+Every page must have:
+
+* Breadcrumbs
+* Back navigation
+* Filter memory
+
+Rule:
+Never show dead/static data.
+
+Every card/count/chart/table row/status should open a detail page or filtered report wherever meaningful.
+
+---
+
+# 15. GLOBAL SEARCH
+
+Search across:
+
+* items
+* assets
+* departments
+* locations
+* categories
+* asset codes
+* item codes
+* vendors
+* status
+
+Search result must show:
+
+* current stock
+* location
+* department
+* condition
+* status
+* assigned person
+* drill-down links
+
+Example:
+Search “chair”
+Return:
+
+* Hostel chairs
+* Dining hall chairs
+* Office chairs
+* Damaged chairs
+* Under repair chairs
+
+Everything clickable.
+
+---
+
+# 16. REPORTS
+
+Inventory reports:
+
+* department stock report
+* low stock report
+* damaged item report
+* monthly usage report
+* stock transaction report
+* audit mismatch report
+* consumable register
+* non-consumable register
+* tool register
+* scrap report
+
+Asset reports:
+
+* asset register
+* department-wise assets
+* room-wise distribution
+* building-wise distribution
+* damaged assets
+* repair pending
+* movement history
+* audit report
+* assigned-person report
+* warranty expiry
+* AMC due
+
+Admin reports:
+
+* tenant summary
+* department comparison
+* user activity
+* pending approvals
+
+---
+
+# 17. EXPORT REQUIREMENT — EXCEL + PDF + PRINT
+
+Every meaningful page must support:
+
+* Export to Excel
+* Export to PDF
+* Print
+
+Exports must respect:
+
+* filters
+* search
+* date range
+* department
+* category
+* status
+* condition
+* location
+
+PDF must include:
+
+* organization name
+* report title
+* filters
+* generated date/time
+* generated by
+* summary totals
+* tables
+* signature section where relevant
+
+Excel must include:
+
+* summary sheet
+* detailed sheet
+* applied filters
+* timestamp
+
+---
+
+# 18. APPROVAL WORKFLOW
+
+Optional approvals for:
+
+* stock adjustment
+* scrap/discard
+* high quantity stock out
+* asset transfer
+* asset discard
+* audit adjustment
+
+Statuses:
+
+* Pending
+* Approved
+* Rejected
+* Not Required
+
+Pending approvals must appear on dashboard.
+
+---
+
+# 19. ACTIVITY LOG
+
+Track:
+
+* login
+* item creation
+* stock changes
+* asset movement
+* audit completion
+* exports
+* approvals
+* user creation
+* department creation
+
+Fields:
+
+* tenant_id
+* user_id
+* action_type
+* module
+* record_id
+* old_value
+* new_value
+* ip_address
+* timestamp
+
+---
+
+# 20. MOBILE-FIRST + CAMERA UPLOAD REQUIREMENT
+
+The app must be fully mobile friendly.
+
+Most staff will use smartphones while standing in:
+
+* store rooms
+* labs
+* hostels
+* kitchens
+* maintenance areas
+
+Requirements:
+
+* mobile-first UI
+* large touch-friendly buttons
+* responsive layouts
+* mobile cards instead of large tables
+* bottom navigation for department users
+* collapsible filters
+* quick actions
+
+Quick actions:
+
+* Add Item
+* Stock In
+* Stock Out
+* Report Damage
+* Add Asset
+* Move Asset
+* Audit
+
+CAMERA UPLOAD:
+Users must upload photos directly using mobile camera.
+
+Support:
+
+* item image
+* asset image
+* damage proof
+* repair proof
+* audit proof
+* movement proof
+
+Use:
+input type="file" accept="image/*" capture="environment"
+
+Allow:
+
+1. Take photo from camera
+2. Upload existing image from gallery
+
+Features:
+
+* image preview
+* replace image before save
+* image compression before upload
+* secure tenant-isolated storage
+
+Flow:
+Open item → Take Photo → Camera opens → Capture → Preview → Save
+
+---
+
+# 21. UI / UX REQUIREMENTS
+
+Design style:
+
+* modern
+* professional
+* fast
+* simple
+* operational dashboard feel
+* clean typography
+* dark/light ready structure
+* easy for non-technical staff
+
+Pages required:
+
+Auth:
+
+* Login
+* Forgot password placeholder
+
+Platform Admin:
+
+* Platform dashboard
+* Tenants
+* Tenant details
+
+Tenant Admin:
+
+* Dashboard
+* Departments
+* Users
+* Locations
+* Inventory
+* Assets
+* Audits
+* Reports
+* Approvals
+* Activity Logs
+* Settings
+
+Department Users:
+
+* Department dashboard
+* My inventory
+* My assets
+* Stock actions
+* Damage reporting
+
+Auditor:
+
+* Audit dashboard
+* Inventory audit
+* Asset audit
+* Audit reports
+
+---
+
+# 22. SEED DATA
+
+Create demo tenant:
+Springfield Public School
+
+Seed users:
+
+Platform Admin:
+platformadmin / admin123
+
+Tenant Admin:
+admin / admin123
+
+Department users:
+physicslab / physics123
+chemistrylab / chemistry123
+housekeeping / house123
+maintenance / maintain123
+kitchen / kitchen123
+hostel / hostel123
+sports / sports123
+
+Auditor:
+auditor / audit123
+
+Also seed:
+
+* departments
+* locations
+* inventory items
+* assets
+* transactions
+* audit records
+* movement history
+
+---
+
+# 23. SECURITY
+
+Implement:
+
+* password hashing
+* protected APIs
+* RBAC
+* tenant isolation
+* secure uploads
+* validation
+* environment variables
+* safe database queries
+
+---
+
+# 24. PERFORMANCE
+
+Implement:
+
+* pagination
+* optimized queries
+* indexing
+* lazy loading
+* filter optimization
+
+Important indexes:
+
+* tenant_id
+* department_id
+* item_id
+* asset_id
+* location_id
+* status
+* category
+* created_at
+
+---
+
+# 25. FINAL DELIVERABLE
+
+Deliver:
+
+* complete frontend
+* complete backend
+* PostgreSQL schema
+* migrations
+* seed data
+* authentication
+* multi-tenant logic
+* inventory module
+* asset module
+* audit module
+* dashboards
+* global search
+* reports
+* Excel export
+* PDF export
+* print support
+* mobile-first UI
+* camera upload
+* README
+* setup instructions
+
+DO NOT:
+
+* build toy/demo UI only
+* ignore backend
+* ignore tenant architecture
+* mix inventory and assets blindly
+* create dead dashboards
+* skip export functionality
+* allow direct stock editing
+* create placeholder buttons for core features
+
+Build this as a real-world production-ready SaaS operational system.
